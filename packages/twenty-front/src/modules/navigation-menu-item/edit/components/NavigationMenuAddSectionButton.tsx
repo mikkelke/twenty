@@ -1,15 +1,11 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import {
-  type BuiltInSectionKey,
-  NavigationMenuItemType,
-} from 'twenty-shared/types';
+import { NavigationMenuItemType } from 'twenty-shared/types';
 import { isNonEmptyArray } from 'twenty-shared/utils';
 import { Dropdown } from 'twenty-ui/components/navigation';
 import { IconPlus } from 'twenty-ui/icon';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
-import { AI_CHAT_RECENTS_DEFAULT_VISIBLE_ITEM_LIMIT } from '@/navigation-menu-item/common/constants/AiChatRecentsDefaultVisibleItemLimit';
 import { NAVIGATION_MENU_BUILT_IN_SECTIONS } from '@/navigation-menu-item/common/constants/NavigationMenuBuiltInSections';
 import { canAddBuiltInSectionToContainer } from '@/navigation-menu-item/common/utils/canAddBuiltInSectionToContainer';
 import { navigationMenuItemIdToRenameState } from '@/navigation-menu-item/common/states/navigationMenuItemIdToRenameState';
@@ -92,14 +88,16 @@ export const NavigationMenuAddSectionButton = ({
     closeDropdown(dropdownId);
   };
 
-  const handleBuiltInSectionClick = (builtInSectionKey: BuiltInSectionKey) => {
+  const handleBuiltInSectionClick = (
+    builtInSection: (typeof NAVIGATION_MENU_BUILT_IN_SECTIONS)[number],
+  ) => {
     createItem(
       {
         type: NavigationMenuItemType.SECTION,
-        builtInSectionKey,
+        builtInSectionKey: builtInSection.key,
         visibleItemLimit:
-          builtInSectionKey === 'aiChatRecents'
-            ? AI_CHAT_RECENTS_DEFAULT_VISIBLE_ITEM_LIMIT
+          'defaultVisibleItemLimit' in builtInSection
+            ? builtInSection.defaultVisibleItemLimit
             : null,
       },
       { targetFolderId: containerId },
@@ -154,7 +152,7 @@ export const NavigationMenuAddSectionButton = ({
                           />
                         ),
                         onClick: () =>
-                          handleBuiltInSectionClick(builtInSection.key),
+                          handleBuiltInSectionClick(builtInSection),
                       }}
                     />
                   ))}
