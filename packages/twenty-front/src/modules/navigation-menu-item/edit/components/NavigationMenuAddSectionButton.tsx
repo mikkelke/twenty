@@ -9,6 +9,7 @@ import { Dropdown } from 'twenty-ui/components/navigation';
 import { IconPlus } from 'twenty-ui/icon';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
+import { AI_CHAT_RECENTS_DEFAULT_VISIBLE_ITEM_LIMIT } from '@/navigation-menu-item/common/constants/AiChatRecentsDefaultVisibleItemLimit';
 import { NAVIGATION_MENU_BUILT_IN_SECTIONS } from '@/navigation-menu-item/common/constants/NavigationMenuBuiltInSections';
 import { canAddBuiltInSectionToContainer } from '@/navigation-menu-item/common/utils/canAddBuiltInSectionToContainer';
 import { navigationMenuItemIdToRenameState } from '@/navigation-menu-item/common/states/navigationMenuItemIdToRenameState';
@@ -93,7 +94,14 @@ export const NavigationMenuAddSectionButton = ({
 
   const handleBuiltInSectionClick = (builtInSectionKey: BuiltInSectionKey) => {
     createItem(
-      { type: NavigationMenuItemType.SECTION, builtInSectionKey },
+      {
+        type: NavigationMenuItemType.SECTION,
+        builtInSectionKey,
+        visibleItemLimit:
+          builtInSectionKey === 'aiChatRecents'
+            ? AI_CHAT_RECENTS_DEFAULT_VISIBLE_ITEM_LIMIT
+            : null,
+      },
       { targetFolderId: containerId },
     );
     closeDropdown(dropdownId);

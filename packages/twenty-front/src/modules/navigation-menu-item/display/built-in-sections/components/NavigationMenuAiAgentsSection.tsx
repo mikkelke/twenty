@@ -14,6 +14,8 @@ import { getSortedNonSystemAgents } from '@/object-core/agents/utils/getSortedNo
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
 import { CollapsibleNavigationDrawerSection } from '@/ui/navigation/navigation-drawer/components/CollapsibleNavigationDrawerSection';
 import { NavigationDrawerItem } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerItem';
+import { NavigationDrawerSeeMoreItem } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerSeeMoreItem';
+import { useNavigationSectionVisibleItems } from '@/ui/navigation/navigation-drawer/hooks/useNavigationSectionVisibleItems';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import {
   FindManyAgentsDocument,
@@ -25,10 +27,12 @@ import { NavigationMenuTabFirstItemOpenEffect } from '@/navigation-menu-item/dis
 const AI_AGENTS_NAVIGATION_SECTION_ID = 'AiAgents';
 
 type NavigationMenuAiAgentsSectionProps = {
+  visibleItemLimit?: number | null;
   headerAction?: ReactNode;
 };
 
 export const NavigationMenuAiAgentsSection = ({
+  visibleItemLimit,
   headerAction,
 }: NavigationMenuAiAgentsSectionProps) => {
   const { t } = useLingui();
@@ -45,6 +49,16 @@ export const NavigationMenuAiAgentsSection = ({
     useCreateCoreAgent();
 
   const agents = getSortedNonSystemAgents(data?.findManyAgents ?? []);
+  const {
+    visibleItems: visibleAgents,
+    hasHiddenItems,
+    isShowingAllItems,
+    toggleShowingAllItems,
+  } = useNavigationSectionVisibleItems({
+    navigationSectionId: AI_AGENTS_NAVIGATION_SECTION_ID,
+    items: agents,
+    visibleItemLimit,
+  });
 
   if (
     !isDefined(headerAction) &&
@@ -77,7 +91,7 @@ export const NavigationMenuAiAgentsSection = ({
         ) : undefined)
       }
     >
-      {agents.map((agent) => {
+      {visibleAgents.map((agent) => {
         const agentLink = getCoreAgentLink(agent.id);
 
         return (
@@ -100,6 +114,12 @@ export const NavigationMenuAiAgentsSection = ({
           </Fragment>
         );
       })}
+      {hasHiddenItems && (
+        <NavigationDrawerSeeMoreItem
+          isShowingAllItems={isShowingAllItems}
+          onClick={toggleShowingAllItems}
+        />
+      )}
     </CollapsibleNavigationDrawerSection>
   );
 };

@@ -1,7 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { type ReactNode } from 'react';
 import { isDefined } from 'twenty-shared/utils';
-import { IconChevronDown, IconChevronUp } from 'twenty-ui/icon';
 
 import { AiChatSkeletonLoader } from '@/ai-chat/components/AiChatSkeletonLoader';
 import { useAiChatPageThreadId } from '@/ai-chat/hooks/useAiChatPageThreadId';
@@ -13,27 +12,23 @@ import { INBOX_RECENTS_NAVIGATION_SECTION_ID } from '@/inbox/constants/InboxRece
 import { useInboxThreadList } from '@/inbox/hooks/useInboxThreadList';
 import { inboxFavoriteThreadsSelector } from '@/inbox/states/selectors/inboxFavoriteThreadsSelector';
 import { filterInboxRecentThreads } from '@/inbox/utils/filterInboxRecentThreads';
-import { NAVIGATION_MENU_SECTION_VISIBLE_ITEM_LIMIT } from '@/navigation-menu-item/common/constants/NavigationMenuSectionVisibleItemLimit';
-import { isNavigationMenuSectionShowingAllItemsFamilyState } from '@/navigation-menu-item/common/states/isNavigationMenuSectionShowingAllItemsFamilyState';
-import { NavigationDrawerItem } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerItem';
+import { NavigationDrawerSeeMoreItem } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerSeeMoreItem';
 import { useIsNavigationDrawerContentExpanded } from '@/ui/navigation/navigation-drawer/hooks/useIsNavigationDrawerContentExpanded';
-import { useAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyState';
+import { useNavigationSectionVisibleItems } from '@/ui/navigation/navigation-drawer/hooks/useNavigationSectionVisibleItems';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
 type NavigationMenuAiChatRecentsSectionProps = {
+  visibleItemLimit?: number | null;
   headerAction?: ReactNode;
 };
 
 export const NavigationMenuAiChatRecentsSection = ({
+  visibleItemLimit,
   headerAction,
 }: NavigationMenuAiChatRecentsSectionProps) => {
   const { t } = useLingui();
-  const [isShowingAllThreads, setIsShowingAllThreads] = useAtomFamilyState(
-    isNavigationMenuSectionShowingAllItemsFamilyState,
-    'AiChatRecents',
-  );
   const currentThreadId = useAiChatPageThreadId();
   const isAiChatInboxEnabled = useIsFeatureEnabled(
     FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
@@ -53,6 +48,17 @@ export const NavigationMenuAiChatRecentsSection = ({
     favoriteThreads: inboxFavoriteThreads,
     shouldExcludeDirectMessages: false,
   });
+  const {
+    visibleItems: displayedThreads,
+    hasHiddenItems: hasHiddenThreads,
+    isShowingAllItems: isShowingAllThreads,
+    toggleShowingAllItems: toggleShowingAllThreads,
+  } = useNavigationSectionVisibleItems({
+    navigationSectionId: 'AiChatRecents',
+    items: recentThreads,
+    visibleItemLimit,
+    hasMoreItemsToLoad: inboxThreadList?.hasNextPage ?? false,
+  });
 
   if (isLoading && !isDefined(headerAction)) {
     return isExpanded ? <AiChatSkeletonLoader /> : null;
@@ -67,15 +73,6 @@ export const NavigationMenuAiChatRecentsSection = ({
     );
   }
 
-  const hasHiddenThreads =
-    recentThreads.length > NAVIGATION_MENU_SECTION_VISIBLE_ITEM_LIMIT ||
-    (inboxThreadList?.hasNextPage ?? false);
-
-  const displayedThreads =
-    hasHiddenThreads && !isShowingAllThreads
-      ? recentThreads.slice(0, NAVIGATION_MENU_SECTION_VISIBLE_ITEM_LIMIT)
-      : recentThreads;
-
   return (
     <NavigationDrawerInboxThreadSection
       sectionId={INBOX_RECENTS_NAVIGATION_SECTION_ID}
@@ -85,23 +82,19 @@ export const NavigationMenuAiChatRecentsSection = ({
       onThreadClick={handleThreadClick}
       headerAction={headerAction}
       footer={
-        hasHiddenThreads && (
-          <>
-            {isShowingAllThreads && (
-              <InboxThreadListFetchMoreTrigger
-                source={INBOX_RECENT_THREAD_LIST_SOURCE}
-              />
-            )}
-            <NavigationDrawerItem
-              label={isShowingAllThreads ? t`See less` : t`See more`}
-              Icon={isShowingAllThreads ? IconChevronUp : IconChevronDown}
-              variant="tertiary"
-              preventCollapseOnMobile
-              triggerEvent="CLICK"
-              onClick={() => setIsShowingAllThreads(!isShowingAllThreads)}
+        <>
+          {(!hasHiddenThreads || isShowingAllThreads) && (
+            <InboxThreadListFetchMoreTrigger
+              source={INBOX_RECENT_THREAD_LIST_SOURCE}
             />
-          </>
-        )
+          )}
+          {hasHiddenThreads && (
+            <NavigationDrawerSeeMoreItem
+              isShowingAllItems={isShowingAllThreads}
+              onClick={toggleShowingAllThreads}
+            />
+          )}
+        </>
       }
     />
   );
