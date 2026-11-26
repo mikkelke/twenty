@@ -6,13 +6,11 @@ import { type UniversalFlatView } from 'src/engine/workspace-manager/workspace-m
 export const INBOX_THREAD_LIST_VIEW_UNIVERSAL_PROPERTIES = {
   type: INBOX_THREAD_LIST_VIEW_SETTINGS.type,
   isCompact: INBOX_THREAD_LIST_VIEW_SETTINGS.isCompact,
-  listPinnedFieldUniversalIdentifiers:
-    INBOX_THREAD_LIST_VIEW_SETTINGS.listPinnedFieldNames.map(
-      (listPinnedFieldName) =>
-        STANDARD_OBJECTS.agentChatThread.fields[listPinnedFieldName]
-          .universalIdentifier,
-    ),
-} satisfies Pick<
+  listPinnedFieldMetadataUniversalIdentifier:
+    STANDARD_OBJECTS.agentChatThread.fields[
+      INBOX_THREAD_LIST_VIEW_SETTINGS.listPinnedFieldName
+    ].universalIdentifier,
+} as const satisfies Pick<
   UniversalFlatView,
-  'type' | 'isCompact' | 'listPinnedFieldUniversalIdentifiers'
+  'type' | 'isCompact' | 'listPinnedFieldMetadataUniversalIdentifier'
 >;

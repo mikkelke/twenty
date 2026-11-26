@@ -11,7 +11,6 @@ import { findViews } from 'test/integration/metadata/suites/view/utils/find-view
 import { updateOneView } from 'test/integration/metadata/suites/view/utils/update-one-view.util';
 import { findFieldMetadataIdByName } from 'test/integration/utils/find-field-metadata-id-by-name.util';
 import { findObjectMetadataIdByName } from 'test/integration/utils/find-object-metadata-id-by-name.util';
-import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import {
   ViewFilterOperand,
   ViewPresetFilter,
@@ -24,7 +23,7 @@ type InboxThreadView = {
   type: ViewType;
   position: number;
   isCompact: boolean;
-  listPinnedFieldUniversalIdentifiers: string[];
+  listPinnedFieldMetadataId: string | null;
   presetFilter: ViewPresetFilter | null;
   viewFields: {
     fieldMetadataId: string;
@@ -44,7 +43,7 @@ const INBOX_THREAD_VIEW_GQL_FIELDS = `
   type
   position
   isCompact
-  listPinnedFieldUniversalIdentifiers
+  listPinnedFieldMetadataId
   presetFilter
   viewFields {
     fieldMetadataId
@@ -80,15 +79,15 @@ const INBOX_THREAD_VIEW_FIELDS = [
 const toInboxThreadViewListSettings = ({
   type,
   isCompact,
-  listPinnedFieldUniversalIdentifiers,
+  listPinnedFieldMetadataId,
   viewFields,
 }: Pick<
   InboxThreadView,
-  'type' | 'isCompact' | 'listPinnedFieldUniversalIdentifiers' | 'viewFields'
+  'type' | 'isCompact' | 'listPinnedFieldMetadataId' | 'viewFields'
 >) => ({
   type,
   isCompact,
-  listPinnedFieldUniversalIdentifiers,
+  listPinnedFieldMetadataId,
   viewFields: [...viewFields]
     .sort((viewFieldA, viewFieldB) => viewFieldA.position - viewFieldB.position)
     .map(({ fieldMetadataId, isVisible }) => ({ fieldMetadataId, isVisible })),
@@ -145,10 +144,8 @@ describe('Inbox thread views', () => {
     expectedInboxThreadViewListSettings = {
       type: ViewType.LIST,
       isCompact: false,
-      listPinnedFieldUniversalIdentifiers: [
-        STANDARD_OBJECTS.agentChatThread.fields.lastActivityAt
-          .universalIdentifier,
-      ],
+      listPinnedFieldMetadataId:
+        await findInboxThreadFieldMetadataId('lastActivityAt'),
       viewFields: await Promise.all(
         INBOX_THREAD_VIEW_FIELDS.map(async ({ fieldName, isVisible }) => ({
           fieldMetadataId: await findInboxThreadFieldMetadataId(fieldName),

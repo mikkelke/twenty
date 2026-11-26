@@ -31,7 +31,7 @@ export type CreateStandardViewOptions<O extends AllStandardObjectName> = {
   mainGroupByFieldName?: AllStandardObjectFieldName<O>;
   calendarFieldName?: AllStandardObjectFieldName<O>;
   calendarEndFieldName?: AllStandardObjectFieldName<O>;
-  listPinnedFieldNames?: readonly AllStandardObjectFieldName<O>[];
+  listPinnedFieldName?: AllStandardObjectFieldName<O>;
   presetFilter?: ViewPresetFilter | null;
 };
 
@@ -61,7 +61,7 @@ export const createStandardViewFlatMetadata = <
     mainGroupByFieldName,
     calendarFieldName,
     calendarEndFieldName,
-    listPinnedFieldNames = [],
+    listPinnedFieldName,
     presetFilter = null,
   },
   standardObjectMetadataRelatedEntityIds,
@@ -107,6 +107,12 @@ export const createStandardViewFlatMetadata = <
       ].id
     : null;
 
+  const listPinnedFieldMetadataId = listPinnedFieldName
+    ? standardObjectMetadataRelatedEntityIds[objectName].fields[
+        listPinnedFieldName
+      ].id
+    : null;
+
   const kanbanAggregateOperationFieldMetadataUniversalIdentifier =
     kanbanAggregateOperationFieldName
       ? // @ts-expect-error ignore
@@ -131,17 +137,16 @@ export const createStandardViewFlatMetadata = <
         .universalIdentifier
     : null;
 
-  const listPinnedFieldUniversalIdentifiers = listPinnedFieldNames.map(
-    (listPinnedFieldName): string =>
-      // @ts-expect-error ignore
+  const listPinnedFieldMetadataUniversalIdentifier = listPinnedFieldName
+    ? // @ts-expect-error ignore
       STANDARD_OBJECTS[objectName].fields[listPinnedFieldName]
-        .universalIdentifier,
-  );
+        .universalIdentifier
+    : null;
 
   return {
     calendarFieldMetadataUniversalIdentifier,
     calendarEndFieldMetadataUniversalIdentifier,
-    listPinnedFieldUniversalIdentifiers,
+    listPinnedFieldMetadataUniversalIdentifier,
     kanbanAggregateOperationFieldMetadataUniversalIdentifier,
     mainGroupByFieldMetadataUniversalIdentifier,
     objectMetadataUniversalIdentifier,
@@ -169,6 +174,7 @@ export const createStandardViewFlatMetadata = <
     calendarLayout: null,
     calendarFieldMetadataId,
     calendarEndFieldMetadataId,
+    listPinnedFieldMetadataId,
     anyFieldFilterValue: null,
     presetFilter,
     isPrivate: false,
