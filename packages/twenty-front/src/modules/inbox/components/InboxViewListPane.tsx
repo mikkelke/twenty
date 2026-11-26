@@ -6,12 +6,12 @@ import { themeCssVariables } from 'twenty-ui/theme';
 import { aiChatThreadObjectMetadataItemSelector } from '@/ai-chat/threads/states/selectors/aiChatThreadObjectMetadataItemSelector';
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
 import { InboxListHeader } from '@/inbox/components/InboxListHeader';
-import { InboxViewBar } from '@/inbox/components/InboxViewBar';
 import { InboxViewContextStoreEffect } from '@/inbox/components/InboxViewContextStoreEffect';
 import { InboxViewLiveUpdateEffect } from '@/inbox/components/InboxViewLiveUpdateEffect';
 import { InboxViewRecordIndexProvider } from '@/inbox/components/InboxViewRecordIndexProvider';
 import { useInboxViewRecordIndexId } from '@/inbox/hooks/useInboxViewRecordIndexId';
 import { RecordIndexContainer } from '@/object-record/record-index/components/RecordIndexContainer';
+import { RecordIndexViewBar } from '@/object-record/record-index/components/RecordIndexViewBar';
 import { PageCardLayout } from '@/ui/layout/page/components/PageCardLayout';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
@@ -89,7 +89,7 @@ export const InboxViewListPane = ({
           <PageCardLayout
             showInformationBanner={isFullWidth}
             header={header}
-            secondaryBar={<InboxViewBar />}
+            secondaryBar={<RecordIndexViewBar />}
           >
             <StyledRecordIndexContainer>
               <RecordIndexContainer />
