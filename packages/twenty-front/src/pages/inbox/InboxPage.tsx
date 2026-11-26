@@ -2,7 +2,7 @@ import { styled } from '@linaria/react';
 import { AnimatePresence } from 'framer-motion';
 import { useLingui } from '@lingui/react/macro';
 import { useMemo, useRef } from 'react';
-import { Navigate, useParams } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { AppPath } from 'twenty-shared/types';
 import { getAppPath, isDefined, isValidUuid } from 'twenty-shared/utils';
 import { IconButton } from 'twenty-ui/components/input';
@@ -20,6 +20,7 @@ import { InboxSelectionToContextStoreEffect } from '@/inbox/components/InboxSele
 import { InboxThreadPagination } from '@/inbox/components/InboxThreadPagination';
 import { INBOX_LIST_PANE_WIDTH } from '@/inbox/constants/InboxListPaneWidth';
 import { AI_CHAT_NEW_THREAD_PATH_SEGMENT } from '@/ai-chat/constants/AiChatNewThreadPathSegment';
+import { useInboxRouteThreadId } from '@/inbox/hooks/useInboxRouteThreadId';
 import { useInboxRecordSelectionInstanceId } from '@/inbox/hooks/useInboxRecordSelectionInstanceId';
 import { useInboxThreadListKeyboardNavigation } from '@/inbox/hooks/useInboxThreadListKeyboardNavigation';
 import { useIsInboxShowingDirectMessage } from '@/inbox/hooks/useIsInboxShowingDirectMessage';
@@ -28,6 +29,7 @@ import { useInboxThreadList } from '@/inbox/hooks/useInboxThreadList';
 import { useInboxViewRecordIndexId } from '@/inbox/hooks/useInboxViewRecordIndexId';
 import { useLoadInboxThreadList } from '@/inbox/hooks/useLoadInboxThreadList';
 import { inboxSelectedThreadListSourceState } from '@/inbox/states/inboxSelectedThreadListSourceState';
+import { inboxRecordRouteObjectNamesSelector } from '@/ai-chat/states/selectors/inboxRecordRouteObjectNamesSelector';
 import { inboxSelectedChannelViewSelector } from '@/inbox/states/selectors/inboxSelectedChannelViewSelector';
 import { isSidePanelItemShowingAiChat } from '@/ai-chat/utils/isSidePanelItemShowingAiChat';
 import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
@@ -45,6 +47,8 @@ import { useNavigateToInboxThread } from '@/inbox/hooks/useNavigateToInboxThread
 import { AiChatNewThreadPageContent } from '@/ai-chat/instance/components/AiChatNewThreadPageContent';
 import { InboxThreadPageContent } from '@/inbox/components/InboxThreadPageContent';
 import { InboxNewThreadListToggle } from '@/inbox/components/InboxNewThreadListToggle';
+import { getInboxPath } from '@/ai-chat/utils/getInboxPath';
+import { matchInboxPath } from '@/ai-chat/utils/matchInboxPath';
 
 const StyledInbox = styled.div`
   --inbox-list-pane-width: ${INBOX_LIST_PANE_WIDTH}px;
@@ -65,7 +69,7 @@ const InboxPageContent = () => {
   const sidePanelNavigationStack = useAtomStateValue(
     sidePanelNavigationStackState,
   );
-  const { threadId } = useParams();
+  const threadId = useInboxRouteThreadId();
   const isNewThreadRoute = threadId === AI_CHAT_NEW_THREAD_PATH_SEGMENT;
   const selectedThreadId =
     isDefined(threadId) && isValidUuid(threadId) ? threadId : undefined;
@@ -240,7 +244,15 @@ const InboxPageContent = () => {
 
 export const InboxPage = () => {
   const recordSelectionInstanceId = useInboxRecordSelectionInstanceId();
-  const { threadId } = useParams();
+  const location = useLocation();
+  const inboxRecordRouteObjectNames = useAtomStateValue(
+    inboxRecordRouteObjectNamesSelector,
+  );
+  const inboxPathMatch = matchInboxPath({
+    pathname: location.pathname,
+    inboxRecordRouteObjectNames,
+  });
+  const threadId = inboxPathMatch?.threadId;
   const isAiChatInboxEnabled = useIsFeatureEnabled(
     FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
   );
@@ -249,6 +261,26 @@ export const InboxPage = () => {
     return (
       <Navigate
         to={getAppPath(AppPath.AiChat, { threadId: threadId ?? null })}
+        replace
+      />
+    );
+  }
+
+  if (
+    isDefined(inboxRecordRouteObjectNames) &&
+    inboxPathMatch?.isRecordRoute === false
+  ) {
+    return (
+      <Navigate
+        to={{
+          pathname: getInboxPath({
+            threadId: threadId ?? null,
+            inboxRecordRouteObjectNames,
+          }),
+          search: location.search,
+          hash: location.hash,
+        }}
+        state={location.state}
         replace
       />
     );

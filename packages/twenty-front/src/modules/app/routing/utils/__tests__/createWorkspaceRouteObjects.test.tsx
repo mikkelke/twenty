@@ -12,6 +12,15 @@ import { SettingsProtectedRouteWrapper } from '@/settings/components/SettingsPro
 
 const SETTINGS_ROOT_PATH = AppPath.SettingsCatchAll.replace('/*', '');
 
+const getRoutePathsThroughLayouts = (
+  routes: ReturnType<typeof createWorkspaceRouteObjects>,
+): (string | undefined)[] =>
+  routes.flatMap((route) =>
+    route.path === undefined
+      ? getRoutePathsThroughLayouts(route.children ?? [])
+      : [route.path],
+  );
+
 describe('workspace route objects', () => {
   it('does not leak generated route IDs into the shared registry', () => {
     const collectRouteIds = (
@@ -41,7 +50,7 @@ describe('workspace route objects', () => {
       'side-panel',
     );
 
-    expect(panelRoutes.map(({ path }) => path)).toEqual([
+    expect(getRoutePathsThroughLayouts(panelRoutes)).toEqual([
       AppPath.WorkflowIndexPage,
       '/objects/workflows',
       AppPath.WorkflowCoreShowPage,
@@ -50,8 +59,8 @@ describe('workspace route objects', () => {
       SETTINGS_ROOT_PATH,
     ]);
 
-    expect(mainRoutes.map(({ path }) => path)).toEqual(
-      expect.arrayContaining(panelRoutes.map(({ path }) => path)),
+    expect(getRoutePathsThroughLayouts(mainRoutes)).toEqual(
+      expect.arrayContaining(getRoutePathsThroughLayouts(panelRoutes)),
     );
 
     expect(panelRoutes).not.toContainEqual(

@@ -9,6 +9,7 @@ import {
   SettingsRouteOutlet,
 } from '@/app/components/SettingsRoutes';
 import { type WorkspaceRouteObject } from '@/app/routing/types/WorkspaceRouteObject';
+import { InboxRecordRouteLayout } from '@/inbox/components/InboxRecordRouteLayout';
 import { StandardObjectNamePlural } from '@/object-metadata/types/StandardObjectNamePlural';
 import { RecordIndexSkeletonLoader } from '@/object-record/record-index/components/RecordIndexSkeletonLoader';
 
@@ -163,25 +164,38 @@ export const createWorkspaceRouteObjects = ({
       element: <RecordIndexSkeletonLoader />,
     },
     {
-      path: AppPath.RecordIndexPage,
       element: (
-        <LazyRoute fallback={<RecordIndexSkeletonLoader />}>
-          <RecordIndexPage />
-        </LazyRoute>
+        <InboxRecordRouteLayout
+          inboxPage={
+            <LazyRoute>
+              <InboxPage />
+            </LazyRoute>
+          }
+        />
       ),
-      handle: {
-        workspaceSurfaces: MAIN_AND_SIDE_PANEL,
-        isLocationExpandableFromSidePanel: true,
-      },
-    },
-    {
-      path: AppPath.RecordShowPage,
-      element: (
-        <LazyRoute>
-          <RecordShowPage />
-        </LazyRoute>
-      ),
-      handle: { workspaceSurfaces: MAIN_AND_SIDE_PANEL },
+      children: [
+        {
+          path: AppPath.RecordIndexPage,
+          element: (
+            <LazyRoute fallback={<RecordIndexSkeletonLoader />}>
+              <RecordIndexPage />
+            </LazyRoute>
+          ),
+          handle: {
+            workspaceSurfaces: MAIN_AND_SIDE_PANEL,
+            isLocationExpandableFromSidePanel: true,
+          },
+        },
+        {
+          path: AppPath.RecordShowPage,
+          element: (
+            <LazyRoute>
+              <RecordShowPage />
+            </LazyRoute>
+          ),
+          handle: { workspaceSurfaces: MAIN_AND_SIDE_PANEL },
+        },
+      ],
     },
     {
       path: AppPath.PageLayoutPage,

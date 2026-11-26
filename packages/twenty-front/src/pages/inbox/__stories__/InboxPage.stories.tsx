@@ -7,7 +7,13 @@ import {
 } from '@storybook/react-vite';
 import { graphql, HttpResponse } from 'msw';
 import { MotionGlobalConfig } from 'framer-motion';
-import { MemoryRouter, Route, Routes, useNavigate } from 'react-router-dom';
+import {
+  MemoryRouter,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+} from 'react-router-dom';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import {
   AppPath,
@@ -26,6 +32,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { AGENT_CHAT_THREAD_PRESET_FILTER } from 'twenty-shared/ai';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 
+import { InboxRecordRouteLayout } from '@/inbox/components/InboxRecordRouteLayout';
 import { INBOX_LAYOUT } from '@/inbox/constants/InboxLayout';
 import { INBOX_LIST_PANE_WIDTH } from '@/inbox/constants/InboxListPaneWidth';
 import { AI_CHAT_NEW_THREAD_PATH_SEGMENT } from '@/ai-chat/constants/AiChatNewThreadPathSegment';
@@ -70,6 +77,7 @@ const THREAD_ARCHIVED_AT = '2026-10-21T11:00:00.000Z';
 const NEW_CHAT_PATH = getAppPath(AppPath.AiChatInbox, {
   threadId: AI_CHAT_NEW_THREAD_PATH_SEGMENT,
 });
+const INBOX_STORY_LOCATION_TEST_ID = 'inbox-story-location';
 const OPEN_INBOX_VIEW_ID = '20202020-0000-4000-8000-0000000000e1';
 const DONE_INBOX_VIEW_ID = '20202020-0000-4000-8000-0000000000e2';
 const buildInboxView = ({
@@ -154,10 +162,15 @@ const StyledNavigationControls = styled.div`
 
 const InboxRouteNavigation = () => {
   const navigate = useNavigate();
+  const { pathname, search } = useLocation();
   const { openAskAiPage } = useOpenAskAiPageInSidePanel();
 
   return (
     <StyledNavigationControls>
+      <output hidden data-testid={INBOX_STORY_LOCATION_TEST_ID}>
+        {pathname}
+        {search}
+      </output>
       <Button onClick={() => navigate(NEW_CHAT_PATH)}>
         Open new chat route
       </Button>
@@ -206,6 +219,10 @@ const InboxRouteDecorator: Decorator = (Story) => (
             <InboxRouteNavigation />
             <Routes>
               <Route path={AppPath.AiChatInbox} element={<Story />} />
+              <Route element={<InboxRecordRouteLayout inboxPage={<Story />} />}>
+                <Route path={AppPath.RecordIndexPage} element={null} />
+                <Route path={AppPath.RecordShowPage} element={null} />
+              </Route>
             </Routes>
           </StyledInboxStory>
         </MemoryRouterAppNavigatorProvider>
@@ -703,6 +720,13 @@ export const InboxViewsList: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const user = userEvent.setup();
+
+    await waitFor(() =>
+      expect(
+        canvas.getByTestId(INBOX_STORY_LOCATION_TEST_ID),
+      ).toHaveTextContent('/objects/agentChatThreads'),
+    );
+
     const listPane = within(
       await canvas.findByRole('region', { name: 'Conversation list' }),
     );
@@ -721,6 +745,11 @@ export const InboxViewsList: Story = {
 
     await user.click(await listPane.findByText(FIRST_THREAD_TITLE));
     await canvas.findByRole('button', { name: 'Chat details' });
+    await expect(
+      canvas.getByTestId(INBOX_STORY_LOCATION_TEST_ID),
+    ).toHaveTextContent(
+      `/object/agentChatThread/${FIRST_THREAD_ID}?viewId=${DONE_INBOX_VIEW_ID}`,
+    );
     await expect(listPane.getByText(': Done')).toBeVisible();
     await expect(listPane.getByText(SECOND_THREAD_TITLE)).toBeVisible();
   },

@@ -1,9 +1,8 @@
 import { styled } from '@linaria/react';
-import { AppPath } from 'twenty-shared/types';
-import { getAppPath } from 'twenty-shared/utils';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { InboxViewHeading } from '@/inbox/components/InboxViewHeading';
+import { useInboxPath } from '@/ai-chat/hooks/useInboxPath';
 import { UndecoratedLink } from '@/ui/navigation/link/components/UndecoratedLink/UndecoratedLink';
 
 const StyledBreadcrumb = styled(UndecoratedLink)`
@@ -17,8 +16,10 @@ const StyledBreadcrumb = styled(UndecoratedLink)`
 `;
 
 export const InboxBreadcrumb = () => {
+  const { getInboxThreadPath } = useInboxPath();
+
   return (
-    <StyledBreadcrumb to={getAppPath(AppPath.AiChatInbox, { threadId: null })}>
+    <StyledBreadcrumb to={getInboxThreadPath(null)}>
       <InboxViewHeading />
       <span aria-hidden>/</span>
     </StyledBreadcrumb>

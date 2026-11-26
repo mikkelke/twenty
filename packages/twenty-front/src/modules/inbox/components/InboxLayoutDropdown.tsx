@@ -1,10 +1,10 @@
 import { useLingui } from '@lingui/react/macro';
-import { AppPath } from 'twenty-shared/types';
 import { IconButton } from 'twenty-ui/components/input';
 import { Dropdown } from 'twenty-ui/components/navigation';
 
 import { INBOX_LAYOUT } from '@/inbox/constants/InboxLayout';
 import { INBOX_LAYOUT_DROPDOWN_ID } from '@/inbox/constants/InboxLayoutDropdownId';
+import { useNavigateToInboxThread } from '@/inbox/hooks/useNavigateToInboxThread';
 import { INBOX_LAYOUT_OPTIONS } from '@/inbox/constants/InboxLayoutOptions';
 import { inboxLayoutState } from '@/inbox/states/inboxLayoutState';
 import { type InboxLayout } from '@/inbox/types/InboxLayout';
@@ -12,20 +12,18 @@ import { SelectOptionIcon } from '@/ui/input/components/SelectOptionIcon';
 import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
 import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
 import { useAtomState } from '@/ui/utilities/state/jotai/hooks/useAtomState';
-import { useNavigateApp } from '~/hooks/useNavigateApp';
 
 export const InboxLayoutDropdown = () => {
   const { t } = useLingui();
   const [inboxLayout, setInboxLayout] = useAtomState(inboxLayoutState);
-  const navigate = useNavigateApp();
+  const { navigateToInboxThread } = useNavigateToInboxThread();
   const LayoutIcon = INBOX_LAYOUT_OPTIONS[inboxLayout].Icon;
 
   const handleLayoutSelect = (layout: InboxLayout) => {
     setInboxLayout(layout);
 
     if (layout === INBOX_LAYOUT.RECORD_PAGE) {
-      // oxlint-disable-next-line twenty/no-navigate-prefer-link
-      navigate(AppPath.AiChatInbox, { threadId: null });
+      navigateToInboxThread({ threadId: null });
     }
   };
 

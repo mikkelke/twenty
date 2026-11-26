@@ -1,3 +1,4 @@
+import { useInboxPath } from '@/ai-chat/hooks/useInboxPath';
 import { useNavigateToInboxThread } from '@/inbox/hooks/useNavigateToInboxThread';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { RecordComponentInstanceContextsWrapper } from '@/object-record/components/RecordComponentInstanceContextsWrapper';
@@ -9,8 +10,6 @@ import { RecordIndexContextProvider } from '@/object-record/record-index/context
 import { useRecordIndexFieldMetadataDerivedStates } from '@/object-record/record-index/hooks/useRecordIndexFieldMetadataDerivedStates';
 import { ViewComponentInstanceContext } from '@/views/states/contexts/ViewComponentInstanceContext';
 import { type ReactNode } from 'react';
-import { AppPath } from 'twenty-shared/types';
-import { getAppPath } from 'twenty-shared/utils';
 
 type InboxViewRecordIndexProviderProps = {
   inboxThreadObjectMetadataItem: EnrichedObjectMetadataItem;
@@ -25,6 +24,7 @@ export const InboxViewRecordIndexProvider = ({
 }: InboxViewRecordIndexProviderProps) => {
   const { objectPermissionsByObjectMetadataId } = useObjectPermissions();
   const { navigateToInboxThread } = useNavigateToInboxThread();
+  const { getInboxThreadPath } = useInboxPath();
 
   const {
     fieldDefinitionByFieldMetadataItemId,
@@ -46,8 +46,7 @@ export const InboxViewRecordIndexProvider = ({
         objectNameSingular: inboxThreadObjectMetadataItem.nameSingular,
         objectMetadataItem: inboxThreadObjectMetadataItem,
         onIndexRecordsLoaded: () => {},
-        indexIdentifierUrl: (threadId) =>
-          getAppPath(AppPath.AiChatInbox, { threadId }),
+        indexIdentifierUrl: getInboxThreadPath,
         onOpenRecord: (threadId) => navigateToInboxThread({ threadId }),
         recordFieldByFieldMetadataItemId,
         labelIdentifierFieldMetadataItem,

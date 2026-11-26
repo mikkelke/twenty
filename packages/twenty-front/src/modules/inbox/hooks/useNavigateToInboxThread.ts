@@ -4,20 +4,18 @@ import { useSearchParams } from 'react-router-dom';
 import { AppPath } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
-import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
-import { FeatureFlagKey } from '~/generated-metadata/graphql';
+import { inboxRecordRouteObjectNamesSelector } from '@/ai-chat/states/selectors/inboxRecordRouteObjectNamesSelector';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useNavigateApp } from '~/hooks/useNavigateApp';
 import { getCurrentHistoryEntryState } from '~/utils/getCurrentHistoryEntryState';
 
 export const useNavigateToInboxThread = () => {
   const navigate = useNavigateApp();
-  const isInboxViewsEnabled = useIsFeatureEnabled(
-    FeatureFlagKey.IS_INBOX_VIEWS_ENABLED,
+  const inboxRecordRouteObjectNames = useAtomStateValue(
+    inboxRecordRouteObjectNamesSelector,
   );
   const [searchParams] = useSearchParams();
   const viewId = searchParams.get('viewId');
-  const inboxViewId =
-    isInboxViewsEnabled && isNonEmptyString(viewId) ? viewId : undefined;
 
   const navigateToInboxThread = useCallback(
     ({
@@ -26,18 +24,44 @@ export const useNavigateToInboxThread = () => {
     }: {
       threadId: string | null;
       replace?: boolean;
-    }) =>
+    }) => {
+      const options = { replace, state: getCurrentHistoryEntryState() };
+      const queryParams =
+        isDefined(inboxRecordRouteObjectNames) && isNonEmptyString(viewId)
+          ? { viewId }
+          : undefined;
+
+      if (!isDefined(inboxRecordRouteObjectNames)) {
+        // oxlint-disable-next-line twenty/no-navigate-prefer-link
+        navigate(AppPath.AiChatInbox, { threadId }, queryParams, options);
+
+        return;
+      }
+
+      if (!isNonEmptyString(threadId)) {
+        // oxlint-disable-next-line twenty/no-navigate-prefer-link
+        navigate(
+          AppPath.RecordIndexPage,
+          { objectNamePlural: inboxRecordRouteObjectNames.namePlural },
+          queryParams,
+          options,
+        );
+
+        return;
+      }
+
       // oxlint-disable-next-line twenty/no-navigate-prefer-link
       navigate(
-        AppPath.AiChatInbox,
-        { threadId },
-        isDefined(inboxViewId) ? { viewId: inboxViewId } : undefined,
+        AppPath.RecordShowPage,
         {
-          replace,
-          state: getCurrentHistoryEntryState(),
+          objectNameSingular: inboxRecordRouteObjectNames.nameSingular,
+          objectRecordId: threadId,
         },
-      ),
-    [inboxViewId, navigate],
+        queryParams,
+        options,
+      );
+    },
+    [inboxRecordRouteObjectNames, navigate, viewId],
   );
 
   return { navigateToInboxThread };
