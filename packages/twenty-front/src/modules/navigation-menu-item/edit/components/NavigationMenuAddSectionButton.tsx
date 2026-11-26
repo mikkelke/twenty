@@ -1,6 +1,9 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { NavigationMenuItemType } from 'twenty-shared/types';
+import {
+  type BuiltInSectionKey,
+  NavigationMenuItemType,
+} from 'twenty-shared/types';
 import { isNonEmptyArray } from 'twenty-shared/utils';
 import { Dropdown } from 'twenty-ui/components/navigation';
 import { IconPlus } from 'twenty-ui/icon';
@@ -88,17 +91,18 @@ export const NavigationMenuAddSectionButton = ({
     closeDropdown(dropdownId);
   };
 
-  const handleBuiltInSectionClick = (
-    builtInSection: (typeof NAVIGATION_MENU_BUILT_IN_SECTIONS)[number],
-  ) => {
+  const handleBuiltInSectionClick = ({
+    key,
+    defaultVisibleItemLimit,
+  }: {
+    key: BuiltInSectionKey;
+    defaultVisibleItemLimit?: number;
+  }) => {
     createItem(
       {
         type: NavigationMenuItemType.SECTION,
-        builtInSectionKey: builtInSection.key,
-        visibleItemLimit:
-          'defaultVisibleItemLimit' in builtInSection
-            ? builtInSection.defaultVisibleItemLimit
-            : null,
+        builtInSectionKey: key,
+        visibleItemLimit: defaultVisibleItemLimit ?? null,
       },
       { targetFolderId: containerId },
     );
