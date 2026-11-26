@@ -1,4 +1,7 @@
-import { type EventPropertyManifest } from 'twenty-shared/application';
+import {
+  type EventCapabilitiesManifest,
+  type EventPropertyManifest,
+} from 'twenty-shared/application';
 import {
   Column,
   CreateDateColumn,
@@ -9,6 +12,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
+import { ADD_EVENT_METADATA_CAPABILITIES_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-65/add-event-metadata-capabilities-upgrade-command-name.constant';
 import { ADD_EVENT_METADATA_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-65/add-event-metadata-upgrade-command-name.constant';
 import { WasIntroducedInUpgrade } from 'src/engine/core-modules/upgrade/decorators/was-introduced-in-upgrade.decorator';
 import { SyncableEntity } from 'src/engine/workspace-manager/types/syncable-entity.interface';
@@ -40,6 +44,12 @@ export class EventMetadataEntity
 
   @Column({ nullable: false, type: 'jsonb', default: [] })
   properties: EventPropertyManifest[];
+
+  @WasIntroducedInUpgrade({
+    upgradeCommandName: ADD_EVENT_METADATA_CAPABILITIES_UPGRADE_COMMAND_NAME,
+  })
+  @Column({ nullable: false, type: 'jsonb', default: {} })
+  capabilities: EventCapabilitiesManifest;
 
   @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;
