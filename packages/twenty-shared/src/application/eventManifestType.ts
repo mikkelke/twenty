@@ -17,10 +17,21 @@ export type EventPropertyManifest =
       objectUniversalIdentifier: string;
     });
 
+export type EventRealtimeScopeManifest =
+  | { kind: 'record'; property: string }
+  | { kind: 'visitor' };
+
+export type EventCapabilitiesManifest = {
+  realtime?: {
+    scopes: EventRealtimeScopeManifest[];
+  };
+};
+
 export type EventManifest = SyncableEntityOptions & {
   name: string;
   label: string;
   description?: string;
   icon?: string;
   properties: EventPropertyManifest[];
+  capabilities?: EventCapabilitiesManifest;
 };
