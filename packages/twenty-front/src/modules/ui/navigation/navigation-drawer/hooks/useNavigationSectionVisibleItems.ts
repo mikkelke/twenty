@@ -1,6 +1,5 @@
-import { isDefined } from 'twenty-shared/utils';
-
 import { isNavigationMenuSectionShowingAllItemsFamilyState } from '@/ui/navigation/navigation-drawer/states/isNavigationMenuSectionShowingAllItemsFamilyState';
+import { getNavigationSectionVisibleItems } from '@/ui/navigation/navigation-drawer/utils/getNavigationSectionVisibleItems';
 import { useAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyState';
 
 export const useNavigationSectionVisibleItems = <TItem>({
@@ -19,14 +18,12 @@ export const useNavigationSectionVisibleItems = <TItem>({
     navigationSectionId,
   );
 
-  const hasHiddenItems =
-    isDefined(visibleItemLimit) &&
-    (items.length > visibleItemLimit || hasMoreItemsToLoad);
-
-  const visibleItems =
-    hasHiddenItems && !isShowingAllItems
-      ? items.slice(0, visibleItemLimit)
-      : items;
+  const { visibleItems, hasHiddenItems } = getNavigationSectionVisibleItems({
+    items,
+    visibleItemLimit,
+    hasMoreItemsToLoad,
+    isShowingAllItems,
+  });
 
   return {
     visibleItems,

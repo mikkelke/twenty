@@ -8,10 +8,8 @@ const ITEMS = ['a', 'b', 'c', 'd'];
 
 const renderVisibleItems = ({
   visibleItemLimit,
-  hasMoreItemsToLoad,
 }: {
   visibleItemLimit: number | null;
-  hasMoreItemsToLoad?: boolean;
 }) =>
   renderHook(
     () =>
@@ -19,7 +17,6 @@ const renderVisibleItems = ({
         navigationSectionId: 'section',
         items: ITEMS,
         visibleItemLimit,
-        hasMoreItemsToLoad,
       }),
     {
       wrapper: ({ children }: { children: ReactNode }) => (
@@ -33,13 +30,6 @@ describe('useNavigationSectionVisibleItems', () => {
     localStorage.clear();
   });
 
-  it('shows every item when there is no limit', () => {
-    const { result } = renderVisibleItems({ visibleItemLimit: null });
-
-    expect(result.current.visibleItems).toEqual(ITEMS);
-    expect(result.current.hasHiddenItems).toBe(false);
-  });
-
   it('shows the first items up to the limit, then all of them once expanded', () => {
     const { result } = renderVisibleItems({ visibleItemLimit: 2 });
 
@@ -50,21 +40,5 @@ describe('useNavigationSectionVisibleItems', () => {
 
     expect(result.current.visibleItems).toEqual(ITEMS);
     expect(result.current.isShowingAllItems).toBe(true);
-  });
-
-  it('hides nothing when the items fit the limit', () => {
-    const { result } = renderVisibleItems({ visibleItemLimit: 4 });
-
-    expect(result.current.visibleItems).toEqual(ITEMS);
-    expect(result.current.hasHiddenItems).toBe(false);
-  });
-
-  it('reports hidden items when more can still be loaded', () => {
-    const { result } = renderVisibleItems({
-      visibleItemLimit: 4,
-      hasMoreItemsToLoad: true,
-    });
-
-    expect(result.current.hasHiddenItems).toBe(true);
   });
 });

@@ -48,21 +48,19 @@ export const NavigationDrawerInboxTriageSection = ({
       rightIcon={headerAction}
       alwaysShowRightIcon={isDefined(headerAction)}
     >
-      {visiblePresetFilters.map((presetFilter) =>
-        presetFilter === AGENT_CHAT_THREAD_PRESET_FILTER.OPEN ? (
+      {visiblePresetFilters.map((presetFilter) => {
+        const isOpenPresetFilter =
+          presetFilter === AGENT_CHAT_THREAD_PRESET_FILTER.OPEN;
+
+        return (
           <NavigationDrawerInboxTriageItem
             key={presetFilter}
             presetFilter={presetFilter}
-            count={openThreadCount}
-            isUnread={hasUnreadOpenThread}
+            count={isOpenPresetFilter ? openThreadCount : undefined}
+            isUnread={isOpenPresetFilter ? hasUnreadOpenThread : undefined}
           />
-        ) : (
-          <NavigationDrawerInboxTriageItem
-            key={presetFilter}
-            presetFilter={presetFilter}
-          />
-        ),
-      )}
+        );
+      })}
       {hasHiddenItems && (
         <NavigationDrawerSeeMoreItem
           isShowingAllItems={isShowingAllItems}
