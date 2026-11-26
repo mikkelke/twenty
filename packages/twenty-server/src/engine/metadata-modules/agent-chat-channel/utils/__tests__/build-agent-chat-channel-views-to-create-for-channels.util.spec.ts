@@ -90,9 +90,10 @@ describe('buildAgentChatChannelViewsToCreateForChannels', () => {
     expect(mentionsView).toMatchObject({
       type: ViewType.LIST,
       isCompact: false,
-      listPinnedFieldMetadataUniversalIdentifier:
+      listPinnedFieldUniversalIdentifiers: [
         STANDARD_OBJECTS.agentChatThread.fields.lastActivityAt
           .universalIdentifier,
+      ],
     });
     expect(
       viewFieldsToCreate

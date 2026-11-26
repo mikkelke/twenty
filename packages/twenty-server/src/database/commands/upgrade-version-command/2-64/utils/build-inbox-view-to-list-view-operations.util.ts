@@ -14,7 +14,7 @@ type ConvertibleFlatView = Pick<
   | 'applicationUniversalIdentifier'
   | 'type'
   | 'isCompact'
-  | 'listPinnedFieldMetadataUniversalIdentifier'
+  | 'listPinnedFieldUniversalIdentifiers'
   | 'updatedAt'
 >;
 

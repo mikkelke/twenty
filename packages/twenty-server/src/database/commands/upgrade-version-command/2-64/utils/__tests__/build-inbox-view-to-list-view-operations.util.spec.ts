@@ -12,8 +12,9 @@ const STANDARD_OPEN_VIEW = INBOX_THREAD.views.open.universalIdentifier;
 const LIST_VIEW_PROPERTIES = {
   type: ViewType.LIST,
   isCompact: false,
-  listPinnedFieldMetadataUniversalIdentifier:
+  listPinnedFieldUniversalIdentifiers: [
     INBOX_THREAD.fields.lastActivityAt.universalIdentifier,
+  ],
   updatedAt: NOW,
 };
 
@@ -28,7 +29,7 @@ const buildInboxFlatView = ({
   applicationUniversalIdentifier,
   type: ViewType.INBOX,
   isCompact: false,
-  listPinnedFieldMetadataUniversalIdentifier: null,
+  listPinnedFieldUniversalIdentifiers: [] as string[],
   updatedAt: '2026-01-01T00:00:00.000Z',
 });
 
