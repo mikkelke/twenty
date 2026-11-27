@@ -1,6 +1,16 @@
 #!/bin/sh
 set -e
 
+run_psql() {
+    if [ "${PG_DATABASE_AUTH_PROVIDER:-}" = "AZURE_ENTRA" ]; then
+        access_token=$(node dist/database/scripts/print-azure-entra-pg-access-token.js) || return 1
+        [ -n "$access_token" ] || return 1
+        PGPASSWORD="$access_token" PGSSLROOTCERT=system psql "$@"
+    else
+        psql "$@"
+    fi
+}
+
 setup_and_migrate_db() {
     if [ "${DISABLE_DB_MIGRATIONS}" = "true" ]; then
         echo "Database setup and migrations are disabled, skipping..."
@@ -10,7 +20,7 @@ setup_and_migrate_db() {
     echo "Running database setup and migrations..."
 
     # Run setup and migration scripts
-    has_schema=$(psql -tAc "SELECT EXISTS (SELECT 1 FROM information_schema.schemata WHERE schema_name = 'core')" ${PG_DATABASE_URL})
+    has_schema=$(run_psql -tAc "SELECT EXISTS (SELECT 1 FROM information_schema.schemata WHERE schema_name = 'core')" ${PG_DATABASE_URL})
     if [ "$has_schema" = "f" ]; then
         echo "Database appears to be empty, running migrations."
         yarn database:init:prod

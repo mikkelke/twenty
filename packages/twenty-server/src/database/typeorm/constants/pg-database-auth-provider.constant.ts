@@ -1,0 +1,4 @@
+export const PG_DATABASE_AUTH_PROVIDER = {
+  PASSWORD: 'PASSWORD',
+  AZURE_ENTRA: 'AZURE_ENTRA',
+} as const;

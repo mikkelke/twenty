@@ -3,10 +3,14 @@ import { type TypeOrmModuleOptions } from '@nestjs/typeorm';
 import { config } from 'dotenv';
 import { isNonEmptyString } from 'twenty-shared/utils';
 import { DataSource, type DataSourceOptions, type LogLevel } from 'typeorm';
+
+import { configurePgDatabaseAuthProvider } from 'src/database/typeorm/utils/configure-pg-database-auth-provider.util';
 config({
   path: process.env.NODE_ENV === 'test' ? '.env.test' : '.env',
   override: true,
 });
+
+configurePgDatabaseAuthProvider(process.env.PG_DATABASE_AUTH_PROVIDER);
 
 const isRunningCommand = (): boolean => {
   const scriptPath = process.argv[1] || '';

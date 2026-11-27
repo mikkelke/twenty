@@ -77,6 +77,23 @@ IS_CONFIG_VARIABLES_IN_DB_ENABLED=false
 3. Restart containers for changes to take effect
 4. Admin panel will show current values but cannot modify them
 
+## Database Authentication
+
+By default the server signs in to PostgreSQL with the user and password in `PG_DATABASE_URL`. On Azure Database for PostgreSQL Flexible Server you can use Microsoft Entra authentication instead, so no database password is stored. Set both variables on the server and the worker:
+
+```ini
+PG_DATABASE_AUTH_PROVIDER=AZURE_ENTRA
+PG_DATABASE_URL=postgres://twenty-server@my-server.postgres.database.azure.com:5432/default?sslmode=verify-full
+```
+
+The server gets a token through the Azure SDK `DefaultAzureCredential` chain every time it opens a connection, so tokens that expire after an hour need no restart. In a container this is usually workload identity on AKS or a managed identity; `AZURE_*` environment variables take precedence over both. When running from source, a local `az login` also works. `PG_DATABASE_REPLICA_URL` connects the same way.
+
+The user in the URL is the name of the Entra principal, mapped to a database role with `pgaadauth_create_principal` (percent-encode spaces and `@`). The role must be able to create schemas and extensions in the database, for example as its owner, and `uuid-ossp`, `unaccent` and `citext` must be allowed in the server's `azure.extensions` parameter. Leave the password out of the URL and do not set `PGPASSWORD`: either one is used instead of the token. Keep `sslmode=verify-full` so the token is only sent to a server with a valid certificate.
+
+<Note>
+The Docker Compose file builds `PG_DATABASE_URL` from `PG_DATABASE_*` parts with a password. Set `PG_DATABASE_URL` and `PG_DATABASE_AUTH_PROVIDER` directly in the `environment` block of the `server` and `worker` services.
+</Note>
+
 ## Multi-Workspace Mode
 
 By default, Twenty runs in **single-workspace mode** — ideal for most self-hosted deployments where you need one CRM instance for your organization.

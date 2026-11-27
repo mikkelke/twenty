@@ -24,6 +24,8 @@ import {
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { type LoggerOptions } from 'typeorm/logger/LoggerOptions';
 
+import { PG_DATABASE_AUTH_PROVIDER } from 'src/database/typeorm/constants/pg-database-auth-provider.constant';
+import { type PgDatabaseAuthProvider } from 'src/database/typeorm/types/pg-database-auth-provider.type';
 import { IsLambdaResourceTags } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/decorators/is-lambda-resource-tags.decorator';
 import { LogicFunctionDriverType } from 'src/engine/core-modules/logic-function/logic-function-drivers/interfaces/logic-function-driver.interface';
 import { type AwsRegion } from 'src/engine/core-modules/twenty-config/interfaces/aws-region.interface';
@@ -1532,6 +1534,19 @@ export class ConfigVariables {
     require_host: false,
   })
   PG_DATABASE_URL: string;
+
+  @ConfigVariablesMetadata({
+    group: ConfigVariablesGroup.SERVER_CONFIG,
+    description:
+      'How the server signs in to PostgreSQL: PASSWORD uses the password in PG_DATABASE_URL, AZURE_ENTRA fetches a Microsoft Entra access token for each new connection',
+    type: ConfigVariableType.ENUM,
+    options: Object.values(PG_DATABASE_AUTH_PROVIDER),
+    isEnvOnly: true,
+  })
+  @IsOptional()
+  @IsIn(Object.values(PG_DATABASE_AUTH_PROVIDER))
+  PG_DATABASE_AUTH_PROVIDER: PgDatabaseAuthProvider =
+    PG_DATABASE_AUTH_PROVIDER.PASSWORD;
 
   @ConfigVariablesMetadata({
     group: ConfigVariablesGroup.ADVANCED_SETTINGS,
