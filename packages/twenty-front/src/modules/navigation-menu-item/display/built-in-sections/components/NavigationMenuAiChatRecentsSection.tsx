@@ -5,6 +5,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { AiChatSkeletonLoader } from '@/ai-chat/components/AiChatSkeletonLoader';
 import { useAiChatPageThreadId } from '@/ai-chat/hooks/useAiChatPageThreadId';
 import { useAiChatThreadClick } from '@/ai-chat/threads/hooks/useAiChatThreadClick';
+import { NavigationDrawerInboxThreadItem } from '@/inbox/components/NavigationDrawerInboxThreadItem';
 import { InboxThreadListFetchMoreTrigger } from '@/inbox/components/InboxThreadListFetchMoreTrigger';
 import { NavigationDrawerInboxThreadSection } from '@/inbox/components/NavigationDrawerInboxThreadSection';
 import { INBOX_RECENT_THREAD_LIST_SOURCE } from '@/inbox/constants/InboxRecentThreadListSource';
@@ -12,9 +13,10 @@ import { INBOX_RECENTS_NAVIGATION_SECTION_ID } from '@/inbox/constants/InboxRece
 import { useInboxThreadList } from '@/inbox/hooks/useInboxThreadList';
 import { inboxFavoriteThreadsSelector } from '@/inbox/states/selectors/inboxFavoriteThreadsSelector';
 import { filterInboxRecentThreads } from '@/inbox/utils/filterInboxRecentThreads';
-import { NavigationDrawerSeeMoreItem } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerSeeMoreItem';
+import { NavigationMenuSectionSeeMore } from '@/navigation-menu-item/display/sections/components/NavigationMenuSectionSeeMore';
+import { StyledNavigationMenuSectionHiddenItems } from '@/navigation-menu-item/display/sections/components/StyledNavigationMenuSectionHiddenItems';
+import { getNavigationSectionVisibleItems } from '@/navigation-menu-item/display/utils/getNavigationSectionVisibleItems';
 import { useIsNavigationDrawerContentExpanded } from '@/ui/navigation/navigation-drawer/hooks/useIsNavigationDrawerContentExpanded';
-import { useNavigationSectionVisibleItems } from '@/ui/navigation/navigation-drawer/hooks/useNavigationSectionVisibleItems';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { FeatureFlagKey } from '~/generated-metadata/graphql';
@@ -48,17 +50,6 @@ export const NavigationMenuAiChatRecentsSection = ({
     favoriteThreads: inboxFavoriteThreads,
     shouldExcludeDirectMessages: false,
   });
-  const {
-    visibleItems: displayedThreads,
-    hasHiddenItems: hasHiddenThreads,
-    isShowingAllItems: isShowingAllThreads,
-    toggleShowingAllItems: toggleShowingAllThreads,
-  } = useNavigationSectionVisibleItems({
-    navigationSectionId: 'AiChatRecents',
-    items: recentThreads,
-    visibleItemLimit,
-    hasMoreItemsToLoad: inboxThreadList?.hasNextPage ?? false,
-  });
 
   if (isLoading && !isDefined(headerAction)) {
     return isExpanded ? <AiChatSkeletonLoader /> : null;
@@ -73,28 +64,49 @@ export const NavigationMenuAiChatRecentsSection = ({
     );
   }
 
+  const {
+    visibleItems: visibleThreads,
+    hiddenItems: hiddenThreads,
+    hasHiddenItems: hasHiddenThreads,
+  } = getNavigationSectionVisibleItems({
+    items: recentThreads,
+    visibleItemLimit,
+    hasMoreItemsToLoad: inboxThreadList?.hasNextPage ?? false,
+  });
+
   return (
     <NavigationDrawerInboxThreadSection
       sectionId={INBOX_RECENTS_NAVIGATION_SECTION_ID}
       title={t`Recent chats`}
-      threads={displayedThreads}
+      threads={visibleThreads}
       currentThreadId={currentThreadId}
       onThreadClick={handleThreadClick}
       headerAction={headerAction}
       footer={
-        <>
-          {(!hasHiddenThreads || isShowingAllThreads) && (
-            <InboxThreadListFetchMoreTrigger
-              source={INBOX_RECENT_THREAD_LIST_SOURCE}
-            />
-          )}
-          {hasHiddenThreads && (
-            <NavigationDrawerSeeMoreItem
-              isShowingAllItems={isShowingAllThreads}
-              onClick={toggleShowingAllThreads}
-            />
-          )}
-        </>
+        hasHiddenThreads ? (
+          <NavigationMenuSectionSeeMore
+            sectionId="AiChatRecents"
+            hiddenItems={
+              <StyledNavigationMenuSectionHiddenItems>
+                {hiddenThreads.map((thread) => (
+                  <NavigationDrawerInboxThreadItem
+                    key={thread.id}
+                    thread={thread}
+                    isActive={currentThreadId === thread.id}
+                    onClick={handleThreadClick}
+                  />
+                ))}
+                <InboxThreadListFetchMoreTrigger
+                  source={INBOX_RECENT_THREAD_LIST_SOURCE}
+                />
+              </StyledNavigationMenuSectionHiddenItems>
+            }
+          />
+        ) : (
+          <InboxThreadListFetchMoreTrigger
+            source={INBOX_RECENT_THREAD_LIST_SOURCE}
+          />
+        )
       }
     />
   );

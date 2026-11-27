@@ -2,13 +2,13 @@ import { useLingui } from '@lingui/react/macro';
 import { type ReactNode } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
+import { INBOX_FAVORITES_NAVIGATION_SECTION_ID } from '@/inbox/constants/InboxFavoritesNavigationSectionId';
 import { NavigationDrawerInboxThreadItem } from '@/inbox/components/NavigationDrawerInboxThreadItem';
 import { type InboxThreadListItemData } from '@/inbox/types/InboxThreadListItemData';
+import { NavigationMenuSectionSeeMore } from '@/navigation-menu-item/display/sections/components/NavigationMenuSectionSeeMore';
+import { StyledNavigationMenuSectionHiddenItems } from '@/navigation-menu-item/display/sections/components/StyledNavigationMenuSectionHiddenItems';
+import { getNavigationSectionVisibleItems } from '@/navigation-menu-item/display/utils/getNavigationSectionVisibleItems';
 import { CollapsibleNavigationDrawerSection } from '@/ui/navigation/navigation-drawer/components/CollapsibleNavigationDrawerSection';
-import { NavigationDrawerSeeMoreItem } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerSeeMoreItem';
-import { useNavigationSectionVisibleItems } from '@/ui/navigation/navigation-drawer/hooks/useNavigationSectionVisibleItems';
-
-const INBOX_FAVORITES_NAVIGATION_SECTION_ID = 'AiChatFavorites';
 
 type NavigationDrawerInboxFavoritesSectionProps = {
   label?: string;
@@ -30,11 +30,9 @@ export const NavigationDrawerInboxFavoritesSection = ({
   const { t } = useLingui();
   const {
     visibleItems: visibleThreads,
+    hiddenItems: hiddenThreads,
     hasHiddenItems,
-    isShowingAllItems,
-    toggleShowingAllItems,
-  } = useNavigationSectionVisibleItems({
-    navigationSectionId: INBOX_FAVORITES_NAVIGATION_SECTION_ID,
+  } = getNavigationSectionVisibleItems({
     items: threads,
     visibleItemLimit,
   });
@@ -43,6 +41,15 @@ export const NavigationDrawerInboxFavoritesSection = ({
     return null;
   }
 
+  const renderThread = (thread: InboxThreadListItemData) => (
+    <NavigationDrawerInboxThreadItem
+      key={thread.id}
+      thread={thread}
+      isActive={currentThreadId === thread.id}
+      onClick={onThreadClick}
+    />
+  );
+
   return (
     <CollapsibleNavigationDrawerSection
       sectionId={INBOX_FAVORITES_NAVIGATION_SECTION_ID}
@@ -50,18 +57,15 @@ export const NavigationDrawerInboxFavoritesSection = ({
       rightIcon={headerAction}
       alwaysShowRightIcon={isDefined(headerAction)}
     >
-      {visibleThreads.map((thread) => (
-        <NavigationDrawerInboxThreadItem
-          key={thread.id}
-          thread={thread}
-          isActive={currentThreadId === thread.id}
-          onClick={onThreadClick}
-        />
-      ))}
+      {visibleThreads.map(renderThread)}
       {hasHiddenItems && (
-        <NavigationDrawerSeeMoreItem
-          isShowingAllItems={isShowingAllItems}
-          onClick={toggleShowingAllItems}
+        <NavigationMenuSectionSeeMore
+          sectionId={INBOX_FAVORITES_NAVIGATION_SECTION_ID}
+          hiddenItems={
+            <StyledNavigationMenuSectionHiddenItems>
+              {hiddenThreads.map(renderThread)}
+            </StyledNavigationMenuSectionHiddenItems>
+          }
         />
       )}
     </CollapsibleNavigationDrawerSection>

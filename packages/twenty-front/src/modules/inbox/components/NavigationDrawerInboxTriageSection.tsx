@@ -4,12 +4,12 @@ import { isDefined } from 'twenty-shared/utils';
 import { AGENT_CHAT_THREAD_PRESET_FILTER } from 'twenty-shared/ai';
 
 import { NavigationDrawerInboxTriageItem } from '@/inbox/components/NavigationDrawerInboxTriageItem';
+import { INBOX_TRIAGE_NAVIGATION_SECTION_ID } from '@/inbox/constants/InboxTriageNavigationSectionId';
 import { useInboxOpenThreadsSummary } from '@/inbox/hooks/useInboxOpenThreadsSummary';
+import { NavigationMenuSectionSeeMore } from '@/navigation-menu-item/display/sections/components/NavigationMenuSectionSeeMore';
+import { StyledNavigationMenuSectionHiddenItems } from '@/navigation-menu-item/display/sections/components/StyledNavigationMenuSectionHiddenItems';
+import { getNavigationSectionVisibleItems } from '@/navigation-menu-item/display/utils/getNavigationSectionVisibleItems';
 import { CollapsibleNavigationDrawerSection } from '@/ui/navigation/navigation-drawer/components/CollapsibleNavigationDrawerSection';
-import { NavigationDrawerSeeMoreItem } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerSeeMoreItem';
-import { useNavigationSectionVisibleItems } from '@/ui/navigation/navigation-drawer/hooks/useNavigationSectionVisibleItems';
-
-const INBOX_TRIAGE_NAVIGATION_SECTION_ID = 'AiChatTriage';
 
 const INBOX_TRIAGE_PRESET_FILTERS = [
   AGENT_CHAT_THREAD_PRESET_FILTER.OPEN,
@@ -32,14 +32,28 @@ export const NavigationDrawerInboxTriageSection = ({
   const { openThreadCount, hasUnreadOpenThread } = useInboxOpenThreadsSummary();
   const {
     visibleItems: visiblePresetFilters,
+    hiddenItems: hiddenPresetFilters,
     hasHiddenItems,
-    isShowingAllItems,
-    toggleShowingAllItems,
-  } = useNavigationSectionVisibleItems({
-    navigationSectionId: INBOX_TRIAGE_NAVIGATION_SECTION_ID,
+  } = getNavigationSectionVisibleItems({
     items: INBOX_TRIAGE_PRESET_FILTERS,
     visibleItemLimit,
   });
+
+  const renderPresetFilter = (
+    presetFilter: (typeof INBOX_TRIAGE_PRESET_FILTERS)[number],
+  ) => {
+    const isOpenPresetFilter =
+      presetFilter === AGENT_CHAT_THREAD_PRESET_FILTER.OPEN;
+
+    return (
+      <NavigationDrawerInboxTriageItem
+        key={presetFilter}
+        presetFilter={presetFilter}
+        count={isOpenPresetFilter ? openThreadCount : undefined}
+        isUnread={isOpenPresetFilter ? hasUnreadOpenThread : undefined}
+      />
+    );
+  };
 
   return (
     <CollapsibleNavigationDrawerSection
@@ -48,23 +62,15 @@ export const NavigationDrawerInboxTriageSection = ({
       rightIcon={headerAction}
       alwaysShowRightIcon={isDefined(headerAction)}
     >
-      {visiblePresetFilters.map((presetFilter) => {
-        const isOpenPresetFilter =
-          presetFilter === AGENT_CHAT_THREAD_PRESET_FILTER.OPEN;
-
-        return (
-          <NavigationDrawerInboxTriageItem
-            key={presetFilter}
-            presetFilter={presetFilter}
-            count={isOpenPresetFilter ? openThreadCount : undefined}
-            isUnread={isOpenPresetFilter ? hasUnreadOpenThread : undefined}
-          />
-        );
-      })}
+      {visiblePresetFilters.map(renderPresetFilter)}
       {hasHiddenItems && (
-        <NavigationDrawerSeeMoreItem
-          isShowingAllItems={isShowingAllItems}
-          onClick={toggleShowingAllItems}
+        <NavigationMenuSectionSeeMore
+          sectionId={INBOX_TRIAGE_NAVIGATION_SECTION_ID}
+          hiddenItems={
+            <StyledNavigationMenuSectionHiddenItems>
+              {hiddenPresetFilters.map(renderPresetFilter)}
+            </StyledNavigationMenuSectionHiddenItems>
+          }
         />
       )}
     </CollapsibleNavigationDrawerSection>
