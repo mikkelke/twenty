@@ -83,30 +83,33 @@ export const NavigationMenuAiChatRecentsSection = ({
       onThreadClick={handleThreadClick}
       headerAction={headerAction}
       footer={
-        hasHiddenThreads ? (
-          <NavigationMenuSectionSeeMore
-            sectionId="AiChatRecents"
-            hiddenItems={
-              <StyledNavigationMenuSectionHiddenItems>
-                {hiddenThreads.map((thread) => (
-                  <NavigationDrawerInboxThreadItem
-                    key={thread.id}
-                    thread={thread}
-                    isActive={currentThreadId === thread.id}
-                    onClick={handleThreadClick}
+        <>
+          {hasHiddenThreads && (
+            <NavigationMenuSectionSeeMore
+              sectionId="AiChatRecents"
+              hiddenItems={
+                <StyledNavigationMenuSectionHiddenItems>
+                  {hiddenThreads.map((thread) => (
+                    <NavigationDrawerInboxThreadItem
+                      key={thread.id}
+                      thread={thread}
+                      isActive={currentThreadId === thread.id}
+                      onClick={handleThreadClick}
+                    />
+                  ))}
+                  <InboxThreadListFetchMoreTrigger
+                    source={INBOX_RECENT_THREAD_LIST_SOURCE}
                   />
-                ))}
-                <InboxThreadListFetchMoreTrigger
-                  source={INBOX_RECENT_THREAD_LIST_SOURCE}
-                />
-              </StyledNavigationMenuSectionHiddenItems>
-            }
-          />
-        ) : (
-          <InboxThreadListFetchMoreTrigger
-            source={INBOX_RECENT_THREAD_LIST_SOURCE}
-          />
-        )
+                </StyledNavigationMenuSectionHiddenItems>
+              }
+            />
+          )}
+          {!hasHiddenThreads && (
+            <InboxThreadListFetchMoreTrigger
+              source={INBOX_RECENT_THREAD_LIST_SOURCE}
+            />
+          )}
+        </>
       }
     />
   );
