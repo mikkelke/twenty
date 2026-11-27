@@ -7,6 +7,11 @@ import { LightIconButton } from 'twenty-ui/components/input';
 import { IconPlus } from 'twenty-ui/icon';
 
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
+import { AI_AGENTS_NAVIGATION_SECTION_ID } from '@/navigation-menu-item/common/constants/AiAgentsNavigationSectionId';
+import { NavigationMenuTabFirstItemOpenEffect } from '@/navigation-menu-item/display/effect-components/NavigationMenuTabFirstItemOpenEffect';
+import { NavigationMenuSectionSeeMore } from '@/navigation-menu-item/display/sections/components/NavigationMenuSectionSeeMore';
+import { StyledNavigationMenuSectionHiddenItems } from '@/navigation-menu-item/display/sections/components/StyledNavigationMenuSectionHiddenItems';
+import { getNavigationSectionVisibleItems } from '@/navigation-menu-item/display/utils/getNavigationSectionVisibleItems';
 import { CoreAgentIcon } from '@/object-core/agents/components/CoreAgentIcon';
 import { useCreateCoreAgent } from '@/object-core/agents/hooks/useCreateCoreAgent';
 import { getCoreAgentLink } from '@/object-core/agents/utils/getCoreAgentLink';
@@ -14,17 +19,12 @@ import { getSortedNonSystemAgents } from '@/object-core/agents/utils/getSortedNo
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
 import { CollapsibleNavigationDrawerSection } from '@/ui/navigation/navigation-drawer/components/CollapsibleNavigationDrawerSection';
 import { NavigationDrawerItem } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerItem';
-import { NavigationDrawerSeeMoreItem } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerSeeMoreItem';
-import { useNavigationSectionVisibleItems } from '@/ui/navigation/navigation-drawer/hooks/useNavigationSectionVisibleItems';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import {
   FindManyAgentsDocument,
   PermissionFlagType,
 } from '~/generated-metadata/graphql';
 import { logError } from '~/utils/logError';
-import { NavigationMenuTabFirstItemOpenEffect } from '@/navigation-menu-item/display/effect-components/NavigationMenuTabFirstItemOpenEffect';
-
-const AI_AGENTS_NAVIGATION_SECTION_ID = 'AiAgents';
 
 type NavigationMenuAiAgentsSectionProps = {
   visibleItemLimit?: number | null;
@@ -51,11 +51,9 @@ export const NavigationMenuAiAgentsSection = ({
   const agents = getSortedNonSystemAgents(data?.findManyAgents ?? []);
   const {
     visibleItems: visibleAgents,
+    hiddenItems: hiddenAgents,
     hasHiddenItems,
-    isShowingAllItems,
-    toggleShowingAllItems,
-  } = useNavigationSectionVisibleItems({
-    navigationSectionId: AI_AGENTS_NAVIGATION_SECTION_ID,
+  } = getNavigationSectionVisibleItems({
     items: agents,
     visibleItemLimit,
   });
@@ -66,6 +64,30 @@ export const NavigationMenuAiAgentsSection = ({
   ) {
     return null;
   }
+
+  const renderAgent = (agent: (typeof agents)[number]) => {
+    const agentLink = getCoreAgentLink(agent.id);
+
+    return (
+      <Fragment key={agent.id}>
+        <NavigationMenuTabFirstItemOpenEffect to={agentLink} />
+        <NavigationDrawerItem
+          label={agent.label}
+          to={isLayoutCustomizationModeEnabled ? undefined : agentLink}
+          Icon={() => (
+            <CoreAgentIcon
+              agentId={agent.id}
+              avatarColor={agent.avatarColor}
+              avatarShape={agent.avatarShape}
+              size={16}
+            />
+          )}
+          active={pathname === agentLink}
+          triggerEvent="CLICK"
+        />
+      </Fragment>
+    );
+  };
 
   const handleCreateAgent = async () => {
     await createCoreAgent();
@@ -91,33 +113,15 @@ export const NavigationMenuAiAgentsSection = ({
         ) : undefined)
       }
     >
-      {visibleAgents.map((agent) => {
-        const agentLink = getCoreAgentLink(agent.id);
-
-        return (
-          <Fragment key={agent.id}>
-            <NavigationMenuTabFirstItemOpenEffect to={agentLink} />
-            <NavigationDrawerItem
-              label={agent.label}
-              to={isLayoutCustomizationModeEnabled ? undefined : agentLink}
-              Icon={() => (
-                <CoreAgentIcon
-                  agentId={agent.id}
-                  avatarColor={agent.avatarColor}
-                  avatarShape={agent.avatarShape}
-                  size={16}
-                />
-              )}
-              active={pathname === agentLink}
-              triggerEvent="CLICK"
-            />
-          </Fragment>
-        );
-      })}
+      {visibleAgents.map(renderAgent)}
       {hasHiddenItems && (
-        <NavigationDrawerSeeMoreItem
-          isShowingAllItems={isShowingAllItems}
-          onClick={toggleShowingAllItems}
+        <NavigationMenuSectionSeeMore
+          sectionId={AI_AGENTS_NAVIGATION_SECTION_ID}
+          hiddenItems={
+            <StyledNavigationMenuSectionHiddenItems>
+              {hiddenAgents.map(renderAgent)}
+            </StyledNavigationMenuSectionHiddenItems>
+          }
         />
       )}
     </CollapsibleNavigationDrawerSection>

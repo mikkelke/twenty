@@ -1,11 +1,19 @@
+import { styled } from '@linaria/react';
+import { NavigationMenuItemType } from 'twenty-shared/types';
+
 import { type NamedNavigationMenuItem } from '@/navigation-menu-item/common/types/NamedNavigationMenuItem';
 import { useNavigationMenuContainerItems } from '@/navigation-menu-item/display/hooks/useNavigationMenuContainerItems';
+import { getNavigationMenuSectionNavigationSectionId } from '@/navigation-menu-item/display/utils/getNavigationMenuSectionNavigationSectionId';
+import { getNavigationSectionVisibleItems } from '@/navigation-menu-item/display/utils/getNavigationSectionVisibleItems';
 import { NavigationMenuItemSection } from '@/navigation-menu-item/display/sections/components/NavigationMenuItemSection';
 import { StyledNavigationMenuItemSectionContentGapOffset } from '@/navigation-menu-item/display/sections/components/StyledNavigationMenuItemSectionContentGapOffset';
 import { WorkspaceSectionListReadOnly } from '@/navigation-menu-item/display/sections/workspace/components/WorkspaceSectionListReadOnly';
-import { NavigationDrawerSeeMoreItem } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerSeeMoreItem';
+import { NavigationMenuSectionSeeMore } from '@/navigation-menu-item/display/sections/components/NavigationMenuSectionSeeMore';
 import { useNavigationSection } from '@/ui/navigation/navigation-drawer/hooks/useNavigationSection';
-import { useNavigationSectionVisibleItems } from '@/ui/navigation/navigation-drawer/hooks/useNavigationSectionVisibleItems';
+
+const StyledSectionContextMenuTarget = styled.div`
+  display: contents;
+`;
 
 type NavigationMenuSectionProps = {
   section: Pick<NamedNavigationMenuItem, 'id' | 'name' | 'visibleItemLimit'>;
@@ -15,46 +23,56 @@ export const NavigationMenuSection = ({
   section,
 }: NavigationMenuSectionProps) => {
   const { isNavigationSectionOpen, toggleNavigationSection } =
-    useNavigationSection(`navigation-menu-section-${section.id}`);
+    useNavigationSection(getNavigationMenuSectionNavigationSectionId(section));
   const { topLevelItems, folderChildrenById } = useNavigationMenuContainerItems(
     section.id,
   );
-  const {
-    visibleItems,
-    hasHiddenItems,
-    isShowingAllItems,
-    toggleShowingAllItems,
-  } = useNavigationSectionVisibleItems({
-    navigationSectionId: section.id,
-    items: topLevelItems,
-    visibleItemLimit: section.visibleItemLimit,
-  });
 
   if (topLevelItems.length === 0) {
     return null;
   }
 
+  const { visibleItems, hiddenItems, hasHiddenItems } =
+    getNavigationSectionVisibleItems({
+      items: topLevelItems,
+      visibleItemLimit: section.visibleItemLimit,
+    });
+  const folderCount = topLevelItems.filter(
+    (item) => item.type === NavigationMenuItemType.FOLDER,
+  ).length;
+
   return (
-    <NavigationMenuItemSection
-      title={section.name}
-      isOpen={isNavigationSectionOpen}
-      onToggle={() => toggleNavigationSection()}
-      contentWrapper={(children) => (
-        <StyledNavigationMenuItemSectionContentGapOffset>
-          {children}
-        </StyledNavigationMenuItemSectionContentGapOffset>
-      )}
+    <StyledSectionContextMenuTarget
+      data-navigation-menu-section-id={section.id}
     >
-      <WorkspaceSectionListReadOnly
-        filteredItems={visibleItems}
-        folderChildrenById={folderChildrenById}
-      />
-      {hasHiddenItems && (
-        <NavigationDrawerSeeMoreItem
-          isShowingAllItems={isShowingAllItems}
-          onClick={toggleShowingAllItems}
+      <NavigationMenuItemSection
+        title={section.name}
+        isOpen={isNavigationSectionOpen}
+        onToggle={() => toggleNavigationSection()}
+        contentWrapper={(children) => (
+          <StyledNavigationMenuItemSectionContentGapOffset>
+            {children}
+          </StyledNavigationMenuItemSectionContentGapOffset>
+        )}
+      >
+        <WorkspaceSectionListReadOnly
+          filteredItems={visibleItems}
+          folderChildrenById={folderChildrenById}
+          folderCount={folderCount}
         />
-      )}
-    </NavigationMenuItemSection>
+        {hasHiddenItems && (
+          <NavigationMenuSectionSeeMore
+            sectionId={section.id}
+            hiddenItems={
+              <WorkspaceSectionListReadOnly
+                filteredItems={hiddenItems}
+                folderChildrenById={folderChildrenById}
+                folderCount={folderCount}
+              />
+            }
+          />
+        )}
+      </NavigationMenuItemSection>
+    </StyledSectionContextMenuTarget>
   );
 };

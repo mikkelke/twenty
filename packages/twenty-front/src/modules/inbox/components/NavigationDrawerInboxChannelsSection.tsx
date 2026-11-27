@@ -5,22 +5,22 @@ import { isDefined } from 'twenty-shared/utils';
 import { LightIconButton } from 'twenty-ui/components/input';
 import { IconHash, IconPlus } from 'twenty-ui/icon';
 
+import { INBOX_CHANNELS_NAVIGATION_SECTION_ID } from '@/inbox/constants/InboxChannelsNavigationSectionId';
 import { NavigationDrawerInboxChannelItem } from '@/inbox/components/NavigationDrawerInboxChannelItem';
 import { useCreateInboxChannel } from '@/inbox/hooks/useCreateInboxChannel';
 import { useOpenInboxChannel } from '@/inbox/hooks/useOpenInboxChannel';
 import { inboxChannelSummariesState } from '@/inbox/states/inboxChannelSummariesState';
 import { aiChatChannelsState } from '@/ai-chat/threads/states/aiChatChannelsState';
 import { aiChatAccessibleChannelsSelector } from '@/ai-chat/threads/states/selectors/aiChatAccessibleChannelsSelector';
+import { NavigationMenuSectionSeeMore } from '@/navigation-menu-item/display/sections/components/NavigationMenuSectionSeeMore';
+import { StyledNavigationMenuSectionHiddenItems } from '@/navigation-menu-item/display/sections/components/StyledNavigationMenuSectionHiddenItems';
+import { getNavigationSectionVisibleItems } from '@/navigation-menu-item/display/utils/getNavigationSectionVisibleItems';
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
 import { CollapsibleNavigationDrawerSection } from '@/ui/navigation/navigation-drawer/components/CollapsibleNavigationDrawerSection';
-import { NavigationDrawerSeeMoreItem } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerSeeMoreItem';
 import { NavigationDrawerInput } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerInput';
 import { useNavigationSection } from '@/ui/navigation/navigation-drawer/hooks/useNavigationSection';
-import { useNavigationSectionVisibleItems } from '@/ui/navigation/navigation-drawer/hooks/useNavigationSectionVisibleItems';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { PermissionFlagType } from '~/generated-metadata/graphql';
-
-const INBOX_CHANNELS_NAVIGATION_SECTION_ID = 'AiChatChannels';
 
 type NavigationDrawerInboxChannelsSectionProps = {
   visibleItemLimit?: number | null;
@@ -51,11 +51,9 @@ export const NavigationDrawerInboxChannelsSection = ({
   );
   const {
     visibleItems: visibleChannels,
+    hiddenItems: hiddenChannels,
     hasHiddenItems,
-    isShowingAllItems,
-    toggleShowingAllItems,
-  } = useNavigationSectionVisibleItems({
-    navigationSectionId: INBOX_CHANNELS_NAVIGATION_SECTION_ID,
+  } = getNavigationSectionVisibleItems({
     items: [
       ...aiChatAccessibleChannels.map((channel) => ({
         channel,
@@ -72,6 +70,23 @@ export const NavigationDrawerInboxChannelsSection = ({
   if (!isDefined(aiChatChannels) && !isDefined(headerAction)) {
     return null;
   }
+
+  const renderChannel = ({
+    channel,
+    isAccessible,
+  }: (typeof visibleChannels)[number]) => (
+    <NavigationDrawerInboxChannelItem
+      key={channel.id}
+      channel={channel}
+      summary={isAccessible ? inboxChannelSummaries[channel.id] : undefined}
+      destinationChannels={
+        isAccessible
+          ? aiChatAccessibleChannels.filter(({ id }) => id !== channel.id)
+          : aiChatAccessibleChannels
+      }
+      canManage={canManageChannels}
+    />
+  );
 
   const startCreate = () => {
     openNavigationSection();
@@ -114,23 +129,15 @@ export const NavigationDrawerInboxChannelsSection = ({
         ) : undefined)
       }
     >
-      {visibleChannels.map(({ channel, isAccessible }) => (
-        <NavigationDrawerInboxChannelItem
-          key={channel.id}
-          channel={channel}
-          summary={isAccessible ? inboxChannelSummaries[channel.id] : undefined}
-          destinationChannels={
-            isAccessible
-              ? aiChatAccessibleChannels.filter(({ id }) => id !== channel.id)
-              : aiChatAccessibleChannels
-          }
-          canManage={canManageChannels}
-        />
-      ))}
+      {visibleChannels.map(renderChannel)}
       {hasHiddenItems && (
-        <NavigationDrawerSeeMoreItem
-          isShowingAllItems={isShowingAllItems}
-          onClick={toggleShowingAllItems}
+        <NavigationMenuSectionSeeMore
+          sectionId={INBOX_CHANNELS_NAVIGATION_SECTION_ID}
+          hiddenItems={
+            <StyledNavigationMenuSectionHiddenItems>
+              {hiddenChannels.map(renderChannel)}
+            </StyledNavigationMenuSectionHiddenItems>
+          }
         />
       )}
       {isDefined(newChannelName) && (
